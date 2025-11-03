@@ -1,0 +1,8 @@
+.price
+{
+    display: flex;
+    align-items: center;
+    font-style: normal;
+    line-height: 0.5;
+    font-size: 24px;
+}

@@ -1,0 +1,17 @@
+.rating
+{
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+}
+.rating > img
+{
+    width: 14px;
+    height: 14px;
+    object-fit: cover;
+    
+}
+.rating > span
+{
+    margin-top: 1px;
+}

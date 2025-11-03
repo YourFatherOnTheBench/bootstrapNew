@@ -1,0 +1,13 @@
+.buttonImage
+{
+    object-fit: contain;
+    margin-left: 5%;
+    border-radius: 5px;
+    /* border: 1px solid #3cb942; */
+}
+.buttonImage:hover
+{
+    transition: 0.3s ease-in-out all;
+    transform: scale(1.05);
+    border: 1px solid #3cb942;
+}

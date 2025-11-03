@@ -1,0 +1,13 @@
+.box
+{
+    box-sizing: border-box;
+}
+.box:hover
+{
+    outline: 1px solid gray;
+    /* box-shadow: 1px 1px 1px 1px  black; */
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s ease-in-out all;
+    transform: scale(1.03);
+}

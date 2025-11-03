@@ -1,0 +1,17 @@
+:root
+{
+    margin: auto;
+    width: 100%;
+}
+.block
+{
+    
+    margin: auto;
+}
+.boxes
+{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    
+}
