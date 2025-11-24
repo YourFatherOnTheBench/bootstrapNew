@@ -1,6 +1,7 @@
 import Box from "./Compnonents/Box";
 import './App.css'
 import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import NavBar from "./Compnonents/Navbar/NavBar";
 import Firm from "./Compnonents/Filters/Firm";
 import Memory from "./Compnonents/Filters/Memory";
@@ -10,6 +11,8 @@ import CL from "./Compnonents/Filters/CL";
 import Sorting from "./Compnonents/Sorting/Sorting";
 
 import { use, useState } from "react";
+import Price from "./Compnonents/LowerBox/Price";
+import PriceTag from "./Compnonents/Filters/PriceTag";
 
 function App() {
    const [RamList, setRamList] = useState([
@@ -22,7 +25,7 @@ function App() {
       taktowanie: "3200",
       opoznienie: "16",
       cena: "249.00",
-      image: "/Images/ram1.png",
+      image: "/Images/ram4.png",
     },
     {
       id: 2,
@@ -33,7 +36,7 @@ function App() {
       taktowanie: "6000",
       opoznienie: "30",
       cena: "299.00",
-      image: "/Images/ram1.png",
+      image: "/Images/ram5.png",
     },
     {
       id: 3,
@@ -44,7 +47,7 @@ function App() {
       taktowanie: "3200",
       opoznienie: "16",
       cena: "229.00",
-      image: "/Images/ram1.png",
+      image: "/Images/ram2.png",
     },
     {
       id: 4,
@@ -66,7 +69,7 @@ function App() {
       taktowanie: "3200",
       opoznienie: "16",
       cena: "199.00",
-      image: "/Images/ram1.png",
+      image: "/Images/ram3.png",
     },
     {
       id: 6,
@@ -77,7 +80,7 @@ function App() {
       taktowanie: "3200",
       opoznienie: "20",
       cena: "219.00",
-      image: "/Images/ram1.png",
+      image: "/Images/ram6.png",
     },
     {
       id: 7,
@@ -88,7 +91,7 @@ function App() {
       taktowanie: "3200",
       opoznienie: "16",
       cena: "199.00",
-      image: "/Images/ram1.png",
+      image: "/Images/ram4.png",
     },
     {
       id: 8,
@@ -99,7 +102,7 @@ function App() {
       taktowanie: "3200",
       opoznienie: "20",
       cena: "219.00",
-      image: "/Images/ram1.png",
+      image: "/Images/ram2.png",
     },
     {
       id: 9,
@@ -110,7 +113,7 @@ function App() {
       taktowanie: "3200",
       opoznienie: "16",
       cena: "199.00",
-      image: "/Images/ram1.png",
+      image: "/Images/ram5.png",
     },
     {
       id: 10,
@@ -121,7 +124,7 @@ function App() {
       taktowanie: "3200",
       opoznienie: "20",
       cena: "219.00",
-      image: "/Images/ram1.png",
+      image: "/Images/ram3.png",
     },
   ]);
   const [filters, setFilters] = useState({
@@ -129,8 +132,17 @@ function App() {
   memory: [],    // ["16", "32"]
   type: [],      // ["DDR4", "DDR5"]
   clock: [],     // taktowanie
-  cl: []         // opoznienie
+  cl: [],         // opoznienie,
+  price: []     // cena [0-200, 200-400, 400+]
   });
+
+
+  const [searchValue, setSearchValue] = useState("");
+  const [sortOption, setSortOption] = useState("");
+
+
+
+  
   const handleFilterChange = (filterType, value, checked) => {
   setFilters((prev) => {
     const newValues = checked
@@ -140,12 +152,9 @@ function App() {
     return { ...prev, [filterType]: newValues };
     });
   };
-  const [searchValue, setSearchValue] = useState("");
-  const [sortOption, setSortOption] = useState("");
 
 
-
-  const filteredRam = RamList.filter(ram => {
+const filteredRam = RamList.filter(ram => {
 
     const searchMatch =
       searchValue.trim() === "" ||
@@ -157,19 +166,36 @@ function App() {
     const clockMatch = filters.clock.length === 0 || filters.clock.includes(ram.taktowanie);
     const clMatch = filters.cl.length === 0 || filters.cl.includes(ram.opoznienie);
 
-    return searchMatch && firmMatch && memoryMatch && typeMatch && clockMatch && clMatch;
-  });
+
+    const priceMatch = filters.price.length === 0 || filters.price.some(rangeKey => {
+        
+        const ramPrice = parseFloat(ram.cena);
+        
+        
+        const [minStr, maxStr] = rangeKey.split('-');
+        
+        const minPrice = parseFloat(minStr);
+        
+        const maxPrice = maxStr === '9999' ? Infinity : parseFloat(maxStr); 
+
+       
+        return ramPrice >= minPrice && ramPrice < maxPrice;
+    });
+
+
+    return searchMatch && firmMatch && memoryMatch && typeMatch && clockMatch && clMatch && priceMatch;
+});
   if(sortOption === "1") {
     }
     if (sortOption === "2") {
       filteredRam.sort((a, b) =>
-        parseFloat(a.cena.replace(",", ".")) - parseFloat(b.cena.replace(",", "."))
+        parseFloat(a.cena) - parseFloat(b.cena)
       );
     }
 
     if (sortOption === "3") {
       filteredRam.sort((a, b) =>
-        parseFloat(b.cena.replace(",", ".")) - parseFloat(a.cena.replace(",", "."))
+        parseFloat(b.cena) - parseFloat(a.cena)
       );
     }
 
@@ -216,67 +242,104 @@ function App() {
     setRamList([...RamList, newProduct]);
   }
 
+   // SIdevbar
+  const SidebarContent = () => (
+    <div className="d-flex flex-column gap-3">
+      <div>
+        <h5 className="border-bottom pb-2 mb-3">Filtrowanie</h5>
+        <div className="d-flex flex-column gap-2">
+          <Firm onFilterChange={handleFilterChange} currentSelections={filters.firm} />
+          <Memory onFilterChange={handleFilterChange}  currentSelections={filters.memory} />
+          <Type onFilterChange={handleFilterChange} currentSelections={filters.type}  />
+          <FrameClock onFilterChange={handleFilterChange} currentSelections={filters.clock}  />
+          <CL onFilterChange={handleFilterChange}  currentSelections={filters.cl} />
+          <PriceTag onFilterChange={handleFilterChange} currentSelections={filters.price} />
+        </div>
+      </div>
+
+      <div className="mt-4">
+        <h5 className="border-bottom pb-2 mb-3">Dodaj produkt</h5>
+        <form className="d-flex flex-column gap-2" onSubmit={(e) => e.preventDefault()}>
+          <input type="text" className="form-control form-control-sm" placeholder="Nazwa" id="titleInput" />
+          <input type="text" className="form-control form-control-sm" placeholder="Rodzaj (DDR4)" id="rodzajInput" />
+          <div className="d-flex gap-2">
+            <input type="text" className="form-control form-control-sm" placeholder="MHz" id="taktowanieInput" />
+            <input type="text" className="form-control form-control-sm" placeholder="GB" id="pojemnoscInput" />
+          </div>
+          <div className="d-flex gap-2">
+             <input type="text" className="form-control form-control-sm" placeholder="CL" id="opoznienieInput" />
+             <input type="text" className="form-control form-control-sm" placeholder="PLN" id="cenaInput" />
+          </div>
+          <button type="button" className="btn btn-primary btn-sm w-100 mt-2" onClick={addProduct}>
+            <i className="bi bi-plus-circle me-2"></i>Dodaj
+          </button>
+        </form>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="container-fluid">
-      <NavBar onSearch={setSearchValue}></NavBar>
-      <div className="row mx-5 my-2">
-       
-        <div className="col-2 border border-secondary rounded-5 position-sticky mt-3 align-self-start col-md-3 col-xl-2 d-xl-block d-none">
-          <button
-            className="btn btn-secondary d-xl-none w-75 mb-2 mx-3 mt-3 text-center"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#filtersMenu"
-            aria-expanded="false"
-            aria-controls="filtersMenu"
-          >
-            Filtrowanie ▼
-          </button>
-          <div className="collapse d-xl-block" id="filtersMenu">
-            <p className="h2 text-center ">Filtrowanie</p>
-            <Firm onFilterChange={handleFilterChange} />
-            <Memory onFilterChange={handleFilterChange}></Memory>
-            <Type onFilterChange={handleFilterChange}></Type>
-            <FrameClock onFilterChange={handleFilterChange}></FrameClock>
-            <CL onFilterChange={handleFilterChange}></CL>
-           </div>
+    <div className="container-fluid bg-light min-vh-100 pb-5">
+      <NavBar onSearch={setSearchValue} />
 
-          <div>
-            <p className="h3 text-center ">Dodaj produkt</p>
-            <form className="m-3 input-group">
-              <div className="row">
-                <input type="text" className="form-control mb-2 col-12 w-75" placeholder="Nazwa" id="titleInput" />
-              
-              <input type="text" className="form-control mb-2 col-12 w-75" placeholder="Rodzaj (DDR4/DDR5)" id="rodzajInput" />
-              <input type="text" className="form-control mb-2 col-12 w-75" placeholder="Taktowanie (MHz)" id="taktowanieInput" />
-              <input type="text" className="form-control mb-2 col-12 w-75" placeholder="Pojemność (GB)" id="pojemnoscInput" />
-              <input type="text" className="form-control mb-2 col-12 w-75" placeholder="Opóźnienie (CL)" id="opoznienieInput" />
-              <input type="text" className="form-control mb-2 col-12 w-75" placeholder="Cena (PLN)" id="cenaInput" />
-              <button type="submit" className="btn btn-primary rounded col-6" onClick={addProduct} >Dodaj Produkt</button>
-              </div>
+      <div className="container mt-3 d-lg-none">
+        <button
+          className="btn btn-outline-dark w-100 d-flex justify-content-between align-items-center shadow-sm bg-white"
+          type="button"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#mobileFilters"
+        >
+          <span className="fw-bold"><i className="bi bi-sliders me-2"></i>Filtry i Opcje</span>
+          <span className="badge bg-secondary rounded-pill">Menu</span>
+        </button>
+      </div>
 
-            </form>
-          </div>
+      
+      <div className="offcanvas offcanvas-start" tabIndex="-1" id="mobileFilters">
+        <div className="offcanvas-header border-bottom">
+          <h5 className="offcanvas-title">Menu</h5>
+          <button type="button" className="btn-close" data-bs-dismiss="offcanvas"></button>
         </div>
+        <div className="offcanvas-body">
+          
+          <div className="mb-4">
+             <label className="form-label fw-bold">Sortowanie:</label>
+             <Sorting onSortChange={setSortOption} />
+          </div>
+          <SidebarContent />
+        </div>
+      </div>
+
+      
+      <div className="container mt-4">
+        <div className="row">
+          
+          
+          <div className="col-lg-3 d-none d-lg-block">
+            <div className="bg-white p-4 rounded-3 shadow-sm border sticky-top" style={{ top: "20px", zIndex: 2 }}>
+              <SidebarContent />
+            </div>
+          </div>
+
          
-
-        
-        
-        
-        <div className="col-10 col-xl-10 col-md-12 boxes">
-
-              {/* Sorting row */}
-              <div className="row mb-3">
-                <div className="col-12 justify-content-start">
-                  <Sorting onSortChange={setSortOption} />
-                </div>
+          <div className="col-12 col-lg-9">
+            
+            
+            <div className="row mb-4 d-none d-lg-flex align-items-center">
+              <div className="col-lg-4"> 
+                 
+                 <Sorting onSortChange={setSortOption} />
               </div>
+              <div className="col-lg-8 text-end">
+                 <p className="text-muted small">Znaleziono produktów: <strong>{filteredRam.length}</strong></p>
+              </div>
+            </div>
 
-              {/* Product grid */}
-              <div className="row">
-                {filteredRam.map((ram) => (
-                  <div className="col-lg-4 col-sm-12 col-md-5 col-xl-4 col-xxl-3 " key={ram.id}>
+ 
+            <div className="row g-4">
+              {filteredRam.map((ram) => (
+                <div className="col-12 col-md-6 col-xl-4" key={ram.id}>
+                  <div className="h-100"> 
                     <Box
                       source={ram.image}
                       title={ram.title}
@@ -288,14 +351,15 @@ function App() {
                       cena={ram.cena}
                     />
                   </div>
-                ))}
-              </div>
-
+                </div>
+              ))}
             </div>
 
+          </div>
+        </div>
       </div>
     </div>
   );
-}
 
-export default App
+}
+export default App;

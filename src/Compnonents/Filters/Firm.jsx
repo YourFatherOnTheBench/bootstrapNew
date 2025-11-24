@@ -2,7 +2,7 @@ import "./Firm.css";
 import ComponentWrapper from "../ComponentWrapper";
 import 'bootstrap/dist/css/bootstrap.min.css';
 
-function Firm({ onFilterChange })
+function Firm({ onFilterChange , currentSelections })
 {
     const firms = ["Corsair", "G.SKILL", "Kingston", "Patriot","Lexar"];
     return (
@@ -15,6 +15,7 @@ function Firm({ onFilterChange })
                     className="form-check-input"
                     type="checkbox"
                     id={firm}
+                    checked={currentSelections.includes(firm)}
                     onChange={(e) => onFilterChange("firm", firm, e.target.checked)}
                 />
                 <label className="form-check-label h6 mx-1">{firm}</label>

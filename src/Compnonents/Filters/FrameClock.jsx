@@ -1,7 +1,7 @@
 import ComponentWrapper from "../ComponentWrapper";
 import 'bootstrap/dist/css/bootstrap.min.css';
 
-function FrameClock({onFilterChange})
+function FrameClock({onFilterChange, currentSelections })
 {
     const frameclocks = ["3200","6000"];
     return (
@@ -12,7 +12,7 @@ function FrameClock({onFilterChange})
                     <input
                      className="form-check-input "
                       type="checkbox" 
-                      
+                      checked={currentSelections.includes(frameclock)}
                       id={frameclock}
                       onChange={(e) => onFilterChange("clock", frameclock, e.target.checked)}/>
                     <label  className="form-check-label h6 mx-1">{frameclock} MHz</label>

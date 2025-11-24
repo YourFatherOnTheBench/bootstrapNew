@@ -1,7 +1,7 @@
 import "./Type.css";
 import ComponentWrapper from "../ComponentWrapper";
 import 'bootstrap/dist/css/bootstrap.min.css';
-function Type({onFilterChange})
+function Type({onFilterChange, currentSelections })
 {
     const types = ["DDR4", "DDR5"];
     return (
@@ -12,6 +12,7 @@ function Type({onFilterChange})
                     <input className="form-check-input " 
                     type="checkbox"
                     id={type}
+                    checked={currentSelections.includes(type)}
                     onChange={(e) => onFilterChange("type", type, e.target.checked)}
 
                      />

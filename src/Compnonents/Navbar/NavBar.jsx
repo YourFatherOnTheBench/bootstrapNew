@@ -1,32 +1,39 @@
 import "./NavBar.css";
 import 'bootstrap/dist/css/bootstrap.min.css';
 
-function NavBar({onSearch})
-{
+function NavBar({ onSearch }) {
+  
+  const handleChange = (e) => {
+    const val = e.target.value;
+    onSearch(val);
+  };
 
-    const handleChange = (e) =>
-    {
-        e.preventDefault();
-        let target = document.getElementById("searchbar");
-        onSearch(target.value);
-    };
-    return(
-        <nav className="navbar bg-light navbar-expand-lg">
-            <div className="row n">
-                
-                <a href="#" className="h1 text-decoration-none col-4 col-sm-4">x-kom</a>
-                <form className="col-8 row h-50 mt-2 col-sm-8 ">
+  return (
+    <nav className="navbar bg-light navbar-expand-lg shadow-sm mb-3">
+      <div className="container-fluid">
+        <div className="d-flex align-items-center col-4 col-sm-3">
+          <a href="#" className="h2 text-decoration-none text-dark fw-bold m-0">
+            x-kom
+          </a>
+        </div>
+        <div className="col-8 col-sm-9">
+          <form className="d-flex w-100" onSubmit={(e) => e.preventDefault()}>
+            <div className="input-group">
 
-                    <input className="form-control me-2 w-50 col-11" type="search" placeholder="Search" aria-label="Search" id="searchbar"/>
-                    <button className="btn col-1" type="submit"><img src="/black_search.png" alt="" onClick={handleChange}></img></button>
-                    
-                </form>
+              <input
+                className="form-control border-start-0 ps-2"
+                type="search"
+                placeholder=" Search products"
+                aria-label="Search"
+                onChange={handleChange} // <--- THIS IS THE KEY FIX
+              />
             </div>
-            
-            
-            
-        </nav>
+          </form>
+        </div>
 
-            );
+      </div>
+    </nav>
+  );
+
 }
 export default NavBar;

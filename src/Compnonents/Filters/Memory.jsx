@@ -2,7 +2,7 @@ import "./Memory.css"
 import ComponentWrapper from "../ComponentWrapper";
 import 'bootstrap/dist/css/bootstrap.min.css';
 
-function Memory({onFilterChange})
+function Memory({onFilterChange, currentSelections })
 {
     const memories = ["16", "32", "64"];
     return (
@@ -14,6 +14,7 @@ function Memory({onFilterChange})
                     <input className="form-check-input "
                      type="checkbox"
                       id={memory}
+                        checked={currentSelections.includes(memory)}
                       onChange={(e) => onFilterChange("memory", memory, e.target.checked)}/>
                     <label className="form-check-label h6 mx-1">{memory} GB</label>
                 </div>
